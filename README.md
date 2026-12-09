@@ -269,6 +269,6 @@ Have any questions or need help? Chat with us [on Matrix](https://matrix.to/#/#t
 
 ## License
 
-The Commitment (c) 2025 Felicitas Pojtinger and contributors
+The Commitment (c) 2026 Felicitas Pojtinger and contributors
 
 SPDX-License-Identifier: Apache-2.0

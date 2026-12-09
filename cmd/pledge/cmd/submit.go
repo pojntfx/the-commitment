@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/go-git/go-git/v6/plumbing/transport"
@@ -83,7 +82,7 @@ var submitCommand = &cobra.Command{
 
 		var remoteDir string
 		if len(remotes) > 0 && len(remotes[0].Config().URLs) > 0 {
-			ep, err := transport.NewEndpoint(remotes[0].Config().URLs[0])
+			ep, err := transport.ParseURL(remotes[0].Config().URLs[0])
 			if err != nil {
 				return err
 			}
@@ -173,7 +172,7 @@ Subject: [PATCH] %v---
 				return err
 			}
 
-			var signKey *openpgp.Entity
+			var signer git.Signer
 			if viper.GetBool(signKeyKey) {
 				var keyID *string
 				if v := viper.GetString(keyKey); v != "" {
@@ -189,7 +188,7 @@ Subject: [PATCH] %v---
 					return err
 				}
 
-				signKey = secretKey.GetEntity()
+				signer = pgpSigner{entity: secretKey.GetEntity()}
 			}
 
 			commitLog.DebugContext(ctx, "Committing patch file with original commit info")
@@ -200,7 +199,7 @@ Subject: [PATCH] %v---
 					Email: currentCommit.Author.Email,
 					When:  currentCommit.Author.When,
 				},
-				SignKey: signKey,
+				Signer: signer,
 			}); err == nil {
 				fmt.Printf("Repo: %v\nFrom %v Mon Sep 17 00:00:00 2001\nFrom: %v\nDate: %v\nSubject: [PATCH] %v---\n\n", remoteDir, currentCommit.Hash.String(), currentCommit.Author.String(), currentCommit.Author.When.Format(time.RFC1123Z), currentCommit.Message)
 

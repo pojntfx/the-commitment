@@ -248,7 +248,7 @@ All command line arguments described above can also be set using environment var
 
 ## Acknowledgements
 
-- [GopenPGP](https://github.com/ProtonMail/gopenpgp) provides the PGP library for signing commits.
+- [GnuPG](https://gnupg.org) provides the PGP tool for signing commits.
 - [go-git](https://github.com/go-git/go-git) provides the Go Git implementation for making commits and interacting with the ledger repo.
 
 ## Contributing

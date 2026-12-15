@@ -13,7 +13,6 @@ import (
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/go-git/go-git/v6/plumbing/transport"
-	"github.com/pojntfx/the-commitment/pkg/pgp"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -172,23 +171,15 @@ Subject: [PATCH] %v---
 				return err
 			}
 
-			var signer git.Signer
+			signer := newNoopSigner()
 			if viper.GetBool(signKeyKey) {
-				var keyID *string
-				if v := viper.GetString(keyKey); v != "" {
-					keyID = &v
-				}
+				key := viper.GetString(keyKey)
 
-				commitLog = commitLog.With("keyID", keyID)
+				commitLog = commitLog.With("key", key)
 
-				commitLog.DebugContext(ctx, "Reading private key to sign commit for patch with")
+				commitLog.DebugContext(ctx, "Signing commit for patch with gpg")
 
-				secretKey, err := pgp.GetPGPSecretKey(ctx, keyID)
-				if err != nil {
-					return err
-				}
-
-				signer = pgpSigner{entity: secretKey.GetEntity()}
+				signer = newGPGSigner(key)
 			}
 
 			commitLog.DebugContext(ctx, "Committing patch file with original commit info")
